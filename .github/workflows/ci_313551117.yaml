@@ -24,18 +24,33 @@ jobs:
         run: npm ci
 
       - name: 1. Prettier Format Check
-        run: npm run format:check
+        run: |
+          if ! npm run format:check > prettier.log 2>&1; then
+            echo "### ❌ Prettier Format Check Failed" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            cat prettier.log >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
 
       - name: 2. TypeScript Typecheck
-        run: npm run typecheck
+        run: |
+          if ! npm run typecheck > tsc.log 2>&1; then
+            echo "### ❌ TypeScript Typecheck Failed" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`typescript" >> $GITHUB_STEP_SUMMARY
+            cat tsc.log >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
 
       - name: 3. Run Tests
-        # 使用 vitest 產生 junit 格式的報表
-        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
+        id: run-tests
+        run: |
+          mkdir -p reports
+          npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
 
       - name: 4. Publish Test Summary to Job Summary 🚀
-        # 使用這個 Action 將 junit.xml 轉換為 Summary 頁面的 Markdown 表格
         uses: test-summary/action@v2
         with:
           paths: 'reports/junit.xml'
-        if: always() # 確保測試失敗時也能顯示摘要表格
+        if: always() && steps.run-tests.conclusion != 'skipped' # 確保測試失敗時也能顯示摘要表格
