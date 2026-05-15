@@ -31,6 +31,8 @@ jobs:
             cat prettier.log >> $GITHUB_STEP_SUMMARY
             echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
             exit 1
+          else
+            echo "### ✅ Prettier Format Check Passed" >> $GITHUB_STEP_SUMMARY
           fi
 
       - name: 2. TypeScript Typecheck
@@ -42,6 +44,8 @@ jobs:
             cat tsc.log >> $GITHUB_STEP_SUMMARY
             echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
             exit 1
+          else
+            echo "### ✅ TypeScript Typecheck Passed" >> $GITHUB_STEP_SUMMARY
           fi
 
       - name: 3. Run Tests
