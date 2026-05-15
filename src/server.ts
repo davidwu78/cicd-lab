@@ -4,7 +4,7 @@ const app = buildApp({ logger: true });
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
 
-const homeworkError: number = '這是一個字串，不是數字'; // 故意讓型別不符合
+const homeworkError: string = '這是一個字串，不是數字';
 
 async function start() {
   try {
