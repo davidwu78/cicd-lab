@@ -34,6 +34,7 @@ jobs:
           fi
 
       - name: 2. TypeScript Typecheck
+        if: success() || failure()
         run: |
           if ! npm run typecheck > tsc.log 2>&1; then
             echo "### ❌ TypeScript Typecheck Failed" >> $GITHUB_STEP_SUMMARY
@@ -45,6 +46,7 @@ jobs:
 
       - name: 3. Run Tests
         id: run-tests
+        if: success() || failure()
         run: |
           mkdir -p reports
           npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
