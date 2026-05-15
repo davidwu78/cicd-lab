@@ -3,7 +3,7 @@ name: CI Pipeline
 on:
   push:
     branches:
-      - '**' # 任何分支 push 時都會自動觸發
+      - '**'
 
 jobs:
   check-and-test:
@@ -29,13 +29,13 @@ jobs:
       - name: 2. TypeScript Typecheck
         run: npm run typecheck
 
-      - name: 3. Run Tests with JUnit Report
-        # 執行測試並將結果輸出為 JUnit 格式的 XML 檔案，供後續 action 讀取
+      - name: 3. Run Tests
+        # 使用 vitest 產生 junit 格式的報表
         run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
 
-      - name: 4. Publish Test Results
-        uses: mikepenz/action-junit-report@v4
-        if: success() || failure() # 確保就算測試失敗，也會執行這一步來發布報告
+      - name: 4. Publish Test Summary to Job Summary 🚀
+        # 使用這個 Action 將 junit.xml 轉換為 Summary 頁面的 Markdown 表格
+        uses: test-summary/action@v2
         with:
-          report_paths: 'reports/junit.xml'
-          check_name: Vitest Test Report
+          paths: 'reports/junit.xml'
+        if: always() # 確保測試失敗時也能顯示摘要表格
